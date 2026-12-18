@@ -56,3 +56,14 @@ export function createApplicationContextUrl(config: ConfidentialClientConfig, pu
     context: ApplicationContext): Promise<string> {
     return push(config, '/oauth/context', `/${purpose}`, { purpose }, context);
 }
+
+export { UserManagementClient, UserManagementError } from './management';
+export type {
+    CreatedInvitation,
+    InvitationStatus,
+    InviteUserInput,
+    ListUsersOptions,
+    ManagedUser,
+    ManagedUserChanges,
+    ManagedUserPage,
+} from './management';

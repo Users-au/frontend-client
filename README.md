@@ -521,3 +521,24 @@ Use the server-only `@users-au/client/server` export from a trusted backend. It 
 A browser app with a confidential backend can set `serverRoutes: {login, register, account, logout}` on `UsersauConfig`. These must all be same-origin application routes. The browser navigates to those routes, and the server creates the PAR/context requests. The logout entry must provide a CSRF-protected sign-out flow. Pure browser/public clients keep registered callback URLs and PKCE; they cannot submit trusted branding with a secret.
 
 The Next.js starter kit shows NextAuth integration: push its generated state/S256 request on the server while preserving its check cookies and original callback. Upgrade Auth's tenant migrations before using `/oauth/context`.
+
+## User Management API on Node.js
+
+Create a **Server application** in your Users.au project and grant only the user management permissions your service needs. Use the client from a server module with private environment variables.
+
+```ts
+import { UserManagementClient } from '@users-au/client/server'
+
+const users = new UserManagementClient({
+  host: process.env.USERSAU_HOST!,
+  clientId: process.env.USERSAU_MANAGEMENT_CLIENT_ID!,
+  clientSecret: process.env.USERSAU_MANAGEMENT_CLIENT_SECRET!,
+})
+
+const page = await users.listUsers({ status: 'active', limit: 25 })
+const created = await users.inviteUser({ name: 'Sam Lee', email: 'sam@example.com' })
+```
+
+Use `next_cursor` as the next call's `cursor`. The client also supports `getUser`, `updateUser`, `blockUser`, `unblockUser` and `resendInvitation`. Check `invitation_status` even after a successful create request. The returned ID can be used for a resend if email delivery failed.
+
+Each operation requests its own permission and reuses short-lived tokens in the client instance. A revoked or expired token is replaced once when the API returns `401 invalid_token`. Failed requests throw `UserManagementError` with the HTTP status and any available error code, retry delay or invitation status. Apply your application's staff authorization before exposing any of these operations through a route or Server Action. [User Management API reference](https://docs.users.au/guide/api-reference#user-management)

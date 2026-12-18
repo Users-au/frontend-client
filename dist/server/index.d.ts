@@ -28,3 +28,5 @@ export interface PushedAuthorizationParameters {
 export declare function createPushedAuthorizationUrl(config: ConfidentialClientConfig, parameters: PushedAuthorizationParameters, context: ApplicationContext): Promise<string>;
 /** Creates appearance/navigation context only. Auth still checks its own signed-in session. */
 export declare function createApplicationContextUrl(config: ConfidentialClientConfig, purpose: 'account' | 'logout', context: ApplicationContext): Promise<string>;
+export { UserManagementClient, UserManagementError } from './management';
+export type { CreatedInvitation, InvitationStatus, InviteUserInput, ListUsersOptions, ManagedUser, ManagedUserChanges, ManagedUserPage, } from './management';

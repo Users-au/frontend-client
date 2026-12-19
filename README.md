@@ -524,6 +524,12 @@ The Next.js starter kit shows NextAuth integration: push its generated state/S25
 
 ## User Management API on Node.js
 
+Install the server client from the GitHub release used by the Next.js starter.
+
+```sh
+npm install https://codeload.github.com/Users-au/frontend-client/tar.gz/refs/tags/v2.2.0
+```
+
 Create a **Server application** in your Users.au project and grant only the user management permissions your service needs. Use the client from a server module with private environment variables.
 
 ```ts

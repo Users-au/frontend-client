@@ -527,7 +527,7 @@ The Next.js starter kit shows NextAuth integration: push its generated state/S25
 Install the server client from the GitHub release used by the Next.js starter.
 
 ```sh
-npm install https://codeload.github.com/Users-au/frontend-client/tar.gz/refs/tags/v2.2.0
+npm install https://codeload.github.com/Users-au/frontend-client/tar.gz/refs/tags/v2.3.0
 ```
 
 Create a **Server application** in your Users.au project and grant only the user management permissions your service needs. Use the client from a server module with private environment variables.
@@ -545,6 +545,6 @@ const page = await users.listUsers({ status: 'active', limit: 25 })
 const created = await users.inviteUser({ name: 'Sam Lee', email: 'sam@example.com' })
 ```
 
-Use `next_cursor` as the next call's `cursor`. The client also supports `getUser`, `updateUser`, `blockUser`, `unblockUser` and `resendInvitation`. Check `invitation_status` even after a successful create request. The returned ID can be used for a resend if email delivery failed.
+Use `next_cursor` as the next call's `cursor`. The client also supports `getUser`, `updateUser`, `blockUser`, `unblockUser`, `resendInvitation`, `listSignIns` (a user's sign-ins, newest first, paged like `listUsers`), `signOutUser` (ends their Users.au sessions and tokens without blocking, needs `users:block`) and `deleteUser` (permanent, needs `users:delete`). Check `invitation_status` even after a successful create request. The returned ID can be used for a resend if email delivery failed.
 
 Each operation requests its own permission and reuses short-lived tokens in the client instance. A revoked or expired token is replaced once when the API returns `401 invalid_token`. Failed requests throw `UserManagementError` with the HTTP status and any available error code, retry delay or invitation status. Apply your application's staff authorization before exposing any of these operations through a route or Server Action. [User Management API reference](https://docs.users.au/guide/api-reference#user-management)

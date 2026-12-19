@@ -26,6 +26,7 @@ describe('server user management', () => {
             expect(bearer).toMatch(/^Bearer users-/);
             if (init?.method === 'GET') {
                 expect(bearer).toBe('Bearer users-read');
+                if (path.endsWith('/sign-ins')) return Response.json({ data: [{ id: '9', status: 'failed' }], next_cursor: null });
                 return Response.json(path === base ? { data: [], next_cursor: '11' } : { data: { id: '11' } });
             }
             if (path === base) return Response.json({ id: '11', invitation_status: 'invitation_failed' }, { status: 201 });
@@ -42,12 +43,18 @@ describe('server user management', () => {
         await client.unblockUser('11');
         expect(await client.inviteUser({ name: 'Invitee', email: 'test@example.test' })).toEqual({ id: '11', invitation_status: 'invitation_failed' });
         expect(await client.resendInvitation('11')).toEqual({ invitation_status: 'invitation_sent' });
+        expect((await client.listSignIns('11', { limit: 20 })).data[0].status).toBe('failed');
+        await client.signOutUser('11');
+        await client.deleteUser('11');
 
         const calls = fetch.mock.calls;
         const tokens = calls.filter((call) => String(call[0]).endsWith('/oauth/token'));
         expect(tokens.map(([, init]) => (init?.body as URLSearchParams).get('scope'))).toEqual([
-            'users:read', 'users:write', 'users:block', 'users:invite',
+            'users:read', 'users:write', 'users:block', 'users:invite', 'users:delete',
         ]);
+        const deletes = calls.filter(([, init]) => init?.method === 'DELETE').map(([url]) => new URL(String(url)).pathname);
+        expect(deletes).toEqual([`${base}/11/sessions`, `${base}/11`]);
+        expect(calls.map((call) => String(call[0]))).toContain(`${origin}${base}/11/sign-ins?limit=20`);
         expect(calls.map((call) => String(call[0]))).toContain(`${origin}${base}?cursor=10&limit=5`);
         expect(calls.find(([, init]) => init?.method === 'PATCH')?.[1]?.body).toBe('{"name":"New name"}');
     });

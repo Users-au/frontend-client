@@ -17,6 +17,27 @@ export interface ManagedUserPage {
     data: ManagedUser[];
     next_cursor: string | null;
 }
+export interface SignInEvent {
+    id: string;
+    occurred_at: string | null;
+    status: 'success' | 'failed' | 'blocked';
+    method: 'password' | 'passwordless' | 'oauth' | 'passkey' | '2fa' | 'impersonation' | string;
+    oauth_provider: string | null;
+    event: string;
+    ip_address: string | null;
+    user_agent: string | null;
+    city: string | null;
+    country: string | null;
+    suspicious: boolean;
+}
+export interface ListSignInsOptions {
+    limit?: number;
+    cursor?: string;
+}
+export interface SignInPage {
+    data: SignInEvent[];
+    next_cursor: string | null;
+}
 export interface ManagedUserChanges {
     name?: string;
     email?: string;
@@ -48,6 +69,12 @@ export declare class UserManagementClient {
     updateUser(id: string, changes: ManagedUserChanges): Promise<void>;
     blockUser(id: string): Promise<void>;
     unblockUser(id: string): Promise<void>;
+    /** Ends the user's Users.au sessions and revokes their tokens without blocking them. */
+    signOutUser(id: string): Promise<void>;
+    /** Deletes the user permanently. This cannot be undone. */
+    deleteUser(id: string): Promise<void>;
+    /** The user's sign-ins and failed sign-in attempts, newest first. */
+    listSignIns(id: string, options?: ListSignInsOptions): Promise<SignInPage>;
     inviteUser(input: InviteUserInput): Promise<CreatedInvitation>;
     resendInvitation(id: string): Promise<{
         invitation_status: InvitationStatus;

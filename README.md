@@ -79,12 +79,15 @@ through OAuth. These official product screenshots show the hosted experience.
 ## Installation
 
 ```bash
-npm install @users-au/client
+npm install https://codeload.github.com/Users-au/frontend-client/tar.gz/refs/tags/v2.3.0
 ```
 
+Install from the GitHub tag: the npm registry has only 1.0.0, which lacks profile
+claims, preferences, server routes and the server entry point.
+
 Register the exact callback URL with Users.au. This client defaults to
-`openid profile email`; set `scopes: []` when your registration expects no scopes,
-or supply only supported scopes. `sessionStorage` is useful for a same-tab redirect
+`openid profile email preferences:read preferences:write`; supply only the scopes
+your application uses. `sessionStorage` is useful for a same-tab redirect
 flow because it preserves the PKCE verifier across the round trip. Memory storage
 does not survive a full-page navigation. Refresh is explicit, not scheduled.
 
@@ -414,13 +417,18 @@ navigating; your callback page must perform the next navigation itself.
 
 ```ts
 interface UsersauUser {
-  id: string;
-  nickname?: string;
-  name: string;
-  email: string;
-  avatar?: string;
+  sub: string;            // stable user ID; store it with the issuer
+  id: string;             // alias for sub
+  name?: string;
+  email?: string;
+  email_verified?: boolean;
+  picture?: string;
+  // ...other standard profile claims when granted, and
+  // 'urn:usersau:preferences' with the preferences scopes
 }
 ```
+
+Claims appear only when the scopes allow them and the user has a value.
 
 ---
 
@@ -476,7 +484,7 @@ No. The client uses the OAuth 2.0 authorization code flow with PKCE for public a
 
 ### Which frameworks are supported?
 
-A framework-agnostic core for vanilla JavaScript/TypeScript, plus Vue 3, React and Next.js integrations. Install with `npm install @users-au/client`.
+A framework-agnostic core for vanilla JavaScript/TypeScript, plus Vue 3, React and Next.js integrations. Install the 2.x release from its GitHub tag, as shown in [Installation](#installation).
 
 ### Where are tokens stored?
 

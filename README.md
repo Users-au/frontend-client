@@ -79,11 +79,8 @@ through OAuth. These official product screenshots show the hosted experience.
 ## Installation
 
 ```bash
-npm install https://codeload.github.com/Users-au/frontend-client/tar.gz/refs/tags/v2.3.0
+npm install @users-au/client
 ```
-
-Install from the GitHub tag: the npm registry has only 1.0.0, which lacks profile
-claims, preferences, server routes and the server entry point.
 
 Register the exact callback URL with Users.au. This client defaults to
 `openid profile email preferences:read preferences:write`; supply only the scopes
@@ -484,7 +481,7 @@ No. The client uses the OAuth 2.0 authorization code flow with PKCE for public a
 
 ### Which frameworks are supported?
 
-A framework-agnostic core for vanilla JavaScript/TypeScript, plus Vue 3, React and Next.js integrations. Install the 2.x release from its GitHub tag, as shown in [Installation](#installation).
+A framework-agnostic core for vanilla JavaScript/TypeScript, plus Vue 3, React and Next.js integrations. Install it with `npm install @users-au/client`.
 
 ### Where are tokens stored?
 
@@ -532,10 +529,10 @@ The Next.js starter kit shows NextAuth integration: push its generated state/S25
 
 ## User Management API on Node.js
 
-Install the server client from the GitHub release used by the Next.js starter.
+The server client ships in the same package.
 
 ```sh
-npm install https://codeload.github.com/Users-au/frontend-client/tar.gz/refs/tags/v2.3.0
+npm install @users-au/client
 ```
 
 Create a **Server application** in your Users.au project and grant only the user management permissions your service needs. Use the client from a server module with private environment variables.

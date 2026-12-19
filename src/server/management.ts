@@ -1,6 +1,6 @@
 import type { ConfidentialClientConfig } from './index';
 
-type Scope = 'users:read' | 'users:write' | 'users:block' | 'users:invite';
+type Scope = 'users:read' | 'users:write' | 'users:block' | 'users:invite' | 'users:delete';
 
 export interface ManagedUser {
     id: string;
@@ -20,6 +20,30 @@ export interface ListUsersOptions {
 
 export interface ManagedUserPage {
     data: ManagedUser[];
+    next_cursor: string | null;
+}
+
+export interface SignInEvent {
+    id: string;
+    occurred_at: string | null;
+    status: 'success' | 'failed' | 'blocked';
+    method: 'password' | 'passwordless' | 'oauth' | 'passkey' | '2fa' | 'impersonation' | string;
+    oauth_provider: string | null;
+    event: string;
+    ip_address: string | null;
+    user_agent: string | null;
+    city: string | null;
+    country: string | null;
+    suspicious: boolean;
+}
+
+export interface ListSignInsOptions {
+    limit?: number;
+    cursor?: string;
+}
+
+export interface SignInPage {
+    data: SignInEvent[];
     next_cursor: string | null;
 }
 
@@ -118,6 +142,25 @@ export class UserManagementClient {
 
     unblockUser(id: string): Promise<void> {
         return this.request('users:block', 'POST', `${userPath(id)}/unblock`, 204);
+    }
+
+    /** Ends the user's Users.au sessions and revokes their tokens without blocking them. */
+    signOutUser(id: string): Promise<void> {
+        return this.request('users:block', 'DELETE', `${userPath(id)}/sessions`, 204);
+    }
+
+    /** Deletes the user permanently. This cannot be undone. */
+    deleteUser(id: string): Promise<void> {
+        return this.request('users:delete', 'DELETE', userPath(id), 204);
+    }
+
+    /** The user's sign-ins and failed sign-in attempts, newest first. */
+    listSignIns(id: string, options: ListSignInsOptions = {}): Promise<SignInPage> {
+        const query = new URLSearchParams();
+        for (const [key, value] of Object.entries(options)) {
+            if (value !== undefined) query.set(key, String(value));
+        }
+        return this.request('users:read', 'GET', `${userPath(id)}/sign-ins?${query}`, 200);
     }
 
     inviteUser(input: InviteUserInput): Promise<CreatedInvitation> {

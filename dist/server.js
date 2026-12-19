@@ -1,202 +1,217 @@
-var S = (t) => {
-  throw TypeError(t);
+var _ = (r) => {
+  throw TypeError(r);
 };
-var v = (t, e, r) => e.has(t) || S("Cannot " + r);
-var s = (t, e, r) => (v(t, e, "read from private field"), r ? r.call(t) : e.get(t)), l = (t, e, r) => e.has(t) ? S("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(t) : e.set(t, r), g = (t, e, r, n) => (v(t, e, "write to private field"), n ? n.call(t, r) : e.set(t, r), r);
-class w extends Error {
-  constructor(e, r, n, i) {
-    super(`Users.au user management request failed (HTTP ${e}).`), this.status = e, this.errorCode = r, this.retryAfter = n, this.invitationStatus = i, this.name = "UserManagementError";
+var v = (r, e, t) => e.has(r) || _("Cannot " + t);
+var i = (r, e, t) => (v(r, e, "read from private field"), t ? t.call(r) : e.get(r)), w = (r, e, t) => e.has(r) ? _("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(r) : e.set(r, t), m = (r, e, t, s) => (v(r, e, "write to private field"), s ? s.call(r, t) : e.set(r, t), t);
+class f extends Error {
+  constructor(e, t, s, n) {
+    super(`Users.au user management request failed (HTTP ${e}).`), this.status = e, this.errorCode = t, this.retryAfter = s, this.invitationStatus = n, this.name = "UserManagementError";
   }
 }
 const U = "/api/management/v1/users";
-function T(t) {
-  return t !== null && typeof t == "object" ? t : {};
+function T(r) {
+  return r !== null && typeof r == "object" ? r : {};
 }
-function A(t) {
-  switch (t) {
+function E(r) {
+  switch (r) {
     case "invitation_sent":
     case "invitation_blocked":
     case "invitation_throttled":
     case "invitation_failed":
-      return t;
+      return r;
   }
 }
-function p(t) {
-  if (!/^[0-9]+$/.test(t)) throw new TypeError("A Users.au user ID must be a decimal string.");
-  return `${U}/${t}`;
+function h(r) {
+  if (!/^[0-9]+$/.test(r)) throw new TypeError("A Users.au user ID must be a decimal string.");
+  return `${U}/${r}`;
 }
-var c, y, f, h;
-class k {
+var c, p, y, u;
+class $ {
   constructor(e) {
-    l(this, c);
-    l(this, y);
-    l(this, f);
-    l(this, h, /* @__PURE__ */ new Map());
+    w(this, c);
+    w(this, p);
+    w(this, y);
+    w(this, u, /* @__PURE__ */ new Map());
     if (typeof window < "u") throw new Error("Users.au user management requires a server.");
     try {
-      g(this, c, new URL(e.host));
+      m(this, c, new URL(e.host));
     } catch {
       throw new Error("A valid HTTPS Users.au origin is required.");
     }
-    if (s(this, c).protocol !== "https:" || s(this, c).username || s(this, c).password || s(this, c).pathname !== "/" || s(this, c).search || s(this, c).hash || !e.clientId || !e.clientSecret)
+    if (i(this, c).protocol !== "https:" || i(this, c).username || i(this, c).password || i(this, c).pathname !== "/" || i(this, c).search || i(this, c).hash || !e.clientId || !e.clientSecret)
       throw new Error("An HTTPS Users.au origin and server application credentials are required.");
-    g(this, y, e.clientId), g(this, f, e.clientSecret);
+    m(this, p, e.clientId), m(this, y, e.clientSecret);
   }
   listUsers(e = {}) {
-    const r = new URLSearchParams();
-    for (const [n, i] of Object.entries(e))
-      i !== void 0 && r.set(n, String(i));
-    return this.request("users:read", "GET", `${U}?${r}`, 200);
+    const t = new URLSearchParams();
+    for (const [s, n] of Object.entries(e))
+      n !== void 0 && t.set(s, String(n));
+    return this.request("users:read", "GET", `${U}?${t}`, 200);
   }
   async getUser(e) {
-    return (await this.request("users:read", "GET", p(e), 200)).data;
+    return (await this.request("users:read", "GET", h(e), 200)).data;
   }
-  updateUser(e, r) {
-    return this.request("users:write", "PATCH", p(e), 204, r);
+  updateUser(e, t) {
+    return this.request("users:write", "PATCH", h(e), 204, t);
   }
   blockUser(e) {
-    return this.request("users:block", "POST", `${p(e)}/block`, 204);
+    return this.request("users:block", "POST", `${h(e)}/block`, 204);
   }
   unblockUser(e) {
-    return this.request("users:block", "POST", `${p(e)}/unblock`, 204);
+    return this.request("users:block", "POST", `${h(e)}/unblock`, 204);
+  }
+  /** Ends the user's Users.au sessions and revokes their tokens without blocking them. */
+  signOutUser(e) {
+    return this.request("users:block", "DELETE", `${h(e)}/sessions`, 204);
+  }
+  /** Deletes the user permanently. This cannot be undone. */
+  deleteUser(e) {
+    return this.request("users:delete", "DELETE", h(e), 204);
+  }
+  /** The user's sign-ins and failed sign-in attempts, newest first. */
+  listSignIns(e, t = {}) {
+    const s = new URLSearchParams();
+    for (const [n, a] of Object.entries(t))
+      a !== void 0 && s.set(n, String(a));
+    return this.request("users:read", "GET", `${h(e)}/sign-ins?${s}`, 200);
   }
   inviteUser(e) {
     return this.request("users:invite", "POST", U, 201, e);
   }
   resendInvitation(e) {
-    return this.request("users:invite", "POST", `${p(e)}/invitations`, 200);
+    return this.request("users:invite", "POST", `${h(e)}/invitations`, 200);
   }
   async grant(e) {
-    const r = s(this, h).get(e);
-    if (r) {
-      const i = await r;
-      if (i.validUntil > Date.now()) return i;
-      if (s(this, h).get(e) !== r) return this.grant(e);
+    const t = i(this, u).get(e);
+    if (t) {
+      const n = await t;
+      if (n.validUntil > Date.now()) return n;
+      if (i(this, u).get(e) !== t) return this.grant(e);
     }
-    const n = this.issue(e);
-    s(this, h).set(e, n);
+    const s = this.issue(e);
+    i(this, u).set(e, s);
     try {
-      return await n;
-    } catch (i) {
-      throw s(this, h).get(e) === n && s(this, h).delete(e), i;
+      return await s;
+    } catch (n) {
+      throw i(this, u).get(e) === s && i(this, u).delete(e), n;
     }
   }
   async issue(e) {
-    const r = await this.send("/oauth/token", {
+    const t = await this.send("/oauth/token", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         grant_type: "client_credentials",
-        client_id: s(this, y),
-        client_secret: s(this, f),
+        client_id: i(this, p),
+        client_secret: i(this, y),
         scope: e
       })
-    }), n = T(await this.readJson(r, 200));
-    if (typeof n.access_token != "string" || !/^[A-Za-z0-9._~+/=-]+$/.test(n.access_token) || typeof n.token_type != "string" || n.token_type.toLowerCase() !== "bearer" || typeof n.expires_in != "number" || !Number.isSafeInteger(n.expires_in) || n.expires_in <= 0)
-      throw new w(502);
-    const i = Math.min(n.expires_in, 3600);
-    return { accessToken: n.access_token, validUntil: Date.now() + (i - Math.min(30, i / 2)) * 1e3 };
+    }), s = T(await this.readJson(t, 200));
+    if (typeof s.access_token != "string" || !/^[A-Za-z0-9._~+/=-]+$/.test(s.access_token) || typeof s.token_type != "string" || s.token_type.toLowerCase() !== "bearer" || typeof s.expires_in != "number" || !Number.isSafeInteger(s.expires_in) || s.expires_in <= 0)
+      throw new f(502);
+    const n = Math.min(s.expires_in, 3600);
+    return { accessToken: s.access_token, validUntil: Date.now() + (n - Math.min(30, n / 2)) * 1e3 };
   }
-  async request(e, r, n, i, a) {
-    const m = (o) => this.send(n, {
-      method: r,
+  async request(e, t, s, n, a) {
+    const g = (o) => this.send(s, {
+      method: t,
       headers: { Authorization: `Bearer ${o.accessToken}`, ...a === void 0 ? {} : { "Content-Type": "application/json" } },
       body: a === void 0 ? void 0 : JSON.stringify(a)
-    }), d = await this.grant(e);
+    }), l = await this.grant(e);
     try {
-      return await this.readJson(await m(d), i);
+      return await this.readJson(await g(l), n);
     } catch (o) {
-      if (!(o instanceof w) || o.status !== 401 || o.errorCode !== "invalid_token") throw o;
-      const u = s(this, h).get(e);
-      return u && await u === d && s(this, h).get(e) === u && s(this, h).delete(e), this.readJson(await m(await this.grant(e)), i);
+      if (!(o instanceof f) || o.status !== 401 || o.errorCode !== "invalid_token") throw o;
+      const d = i(this, u).get(e);
+      return d && await d === l && i(this, u).get(e) === d && i(this, u).delete(e), this.readJson(await g(await this.grant(e)), n);
     }
   }
-  async readJson(e, r) {
-    if (e.status === r && r === 204) return;
-    let n;
+  async readJson(e, t) {
+    if (e.status === t && t === 204) return;
+    let s;
     try {
-      n = await e.json();
+      s = await e.json();
     } catch {
     }
-    if (e.status === r) {
-      if (n && typeof n == "object") return n;
-      throw new w(502);
+    if (e.status === t) {
+      if (s && typeof s == "object") return s;
+      throw new f(502);
     }
-    const i = T(n);
-    throw new w(
+    const n = T(s);
+    throw new f(
       e.status,
-      typeof i.error == "string" && /^[a-z_]+$/.test(i.error) ? i.error : void 0,
+      typeof n.error == "string" && /^[a-z_]+$/.test(n.error) ? n.error : void 0,
       e.headers.get("Retry-After") ?? void 0,
-      A(i.invitation_status)
+      E(n.invitation_status)
     );
   }
-  async send(e, r) {
+  async send(e, t) {
     try {
-      return await fetch(new URL(e, s(this, c)), {
-        ...r,
-        headers: { Accept: "application/json", ...r.headers },
+      return await fetch(new URL(e, i(this, c)), {
+        ...t,
+        headers: { Accept: "application/json", ...t.headers },
         redirect: "error",
         credentials: "omit",
         cache: "no-store",
         signal: AbortSignal.timeout(15e3)
       });
     } catch {
-      throw new w(503);
+      throw new f(503);
     }
   }
 }
-c = new WeakMap(), y = new WeakMap(), f = new WeakMap(), h = new WeakMap();
-async function b(t, e, r, n, i) {
+c = new WeakMap(), p = new WeakMap(), y = new WeakMap(), u = new WeakMap();
+async function q(r, e, t, s, n) {
   if (typeof window < "u") throw new Error("Confidential Users.au requests require a server.");
   let a;
   try {
-    a = new URL(t.host);
+    a = new URL(r.host);
   } catch {
     throw new Error("A valid HTTPS Users.au origin is required.");
   }
-  if (a.protocol !== "https:" || a.username || a.password || a.search || a.hash || a.pathname !== "/" || !t.clientId || !t.clientSecret) throw new Error("A valid HTTPS Users.au origin and client credentials are required.");
-  const m = Array.from(new TextEncoder().encode(`${t.clientId}:${t.clientSecret}`), (q) => String.fromCharCode(q)).join("");
-  let d;
+  if (a.protocol !== "https:" || a.username || a.password || a.search || a.hash || a.pathname !== "/" || !r.clientId || !r.clientSecret) throw new Error("A valid HTTPS Users.au origin and client credentials are required.");
+  const g = Array.from(new TextEncoder().encode(`${r.clientId}:${r.clientSecret}`), (b) => String.fromCharCode(b)).join("");
+  let l;
   try {
-    d = await fetch(new URL(e, a), {
+    l = await fetch(new URL(e, a), {
       method: "POST",
       redirect: "error",
       cache: "no-store",
       credentials: "omit",
       signal: AbortSignal.timeout(15e3),
-      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", Authorization: `Basic ${btoa(m)}` },
-      body: new URLSearchParams({ ...n, client_id: t.clientId, context: JSON.stringify(i) })
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", Authorization: `Basic ${btoa(g)}` },
+      body: new URLSearchParams({ ...s, client_id: r.clientId, context: JSON.stringify(n) })
     });
   } catch {
     throw new Error("Users.au is temporarily unavailable.");
   }
   let o;
   try {
-    o = await d.json();
+    o = await l.json();
   } catch {
     throw new Error("Users.au rejected the pushed request.");
   }
-  const u = o && typeof o == "object" && "request_uri" in o ? o.request_uri : null;
-  if (d.status !== 201 || typeof u != "string" || !/^urn:ietf:params:oauth:request_uri:[A-Za-z0-9_-]{43,128}$/.test(u))
+  const d = o && typeof o == "object" && "request_uri" in o ? o.request_uri : null;
+  if (l.status !== 201 || typeof d != "string" || !/^urn:ietf:params:oauth:request_uri:[A-Za-z0-9_-]{43,128}$/.test(d))
     throw new Error("Users.au rejected the pushed request.");
-  const _ = new URL(r, a);
-  return _.search = new URLSearchParams({ client_id: t.clientId, request_uri: u }).toString(), _.toString();
+  const S = new URL(t, a);
+  return S.search = new URLSearchParams({ client_id: r.clientId, request_uri: d }).toString(), S.toString();
 }
-function $(t, e, r) {
-  return b(t, "/oauth/par", "/oauth/authorize", {
+function k(r, e, t) {
+  return q(r, "/oauth/par", "/oauth/authorize", {
     ...e,
     scope: e.scope ?? "openid profile email",
     response_type: "code",
     code_challenge_method: "S256"
-  }, r);
+  }, t);
 }
-function E(t, e, r) {
-  return b(t, "/oauth/context", `/${e}`, { purpose: e }, r);
+function A(r, e, t) {
+  return q(r, "/oauth/context", `/${e}`, { purpose: e }, t);
 }
 export {
-  k as UserManagementClient,
-  w as UserManagementError,
-  E as createApplicationContextUrl,
-  $ as createPushedAuthorizationUrl
+  $ as UserManagementClient,
+  f as UserManagementError,
+  A as createApplicationContextUrl,
+  k as createPushedAuthorizationUrl
 };
 //# sourceMappingURL=server.js.map

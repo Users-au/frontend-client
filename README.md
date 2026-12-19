@@ -527,7 +527,7 @@ The Next.js starter kit shows NextAuth integration: push its generated state/S25
 Install the server client from the GitHub release used by the Next.js starter.
 
 ```sh
-npm install https://codeload.github.com/Users-au/frontend-client/tar.gz/refs/tags/v2.2.0
+npm install https://codeload.github.com/Users-au/frontend-client/tar.gz/refs/tags/v2.3.0
 ```
 
 Create a **Server application** in your Users.au project and grant only the user management permissions your service needs. Use the client from a server module with private environment variables.
@@ -545,6 +545,32 @@ const page = await users.listUsers({ status: 'active', limit: 25 })
 const created = await users.inviteUser({ name: 'Sam Lee', email: 'sam@example.com' })
 ```
 
-Use `next_cursor` as the next call's `cursor`. The client also supports `getUser`, `updateUser`, `blockUser`, `unblockUser` and `resendInvitation`. Check `invitation_status` even after a successful create request. The returned ID can be used for a resend if email delivery failed.
+| Method | API call | Permission |
+| --- | --- | --- |
+| `listUsers({ search, status, limit, cursor })` | `GET /api/management/v1/users` | `users:read` |
+| `getUser(id)` | `GET /api/management/v1/users/{id}` | `users:read` |
+| `listSignIns(id, { limit, cursor })` | `GET /api/management/v1/users/{id}/sign-ins` | `users:read` |
+| `updateUser(id, { name, email, profile })` | `PATCH /api/management/v1/users/{id}` | `users:write` |
+| `blockUser(id)` / `unblockUser(id)` | `POST /api/management/v1/users/{id}/block` / `unblock` | `users:block` |
+| `signOutUser(id)` | `DELETE /api/management/v1/users/{id}/sessions` | `users:block` |
+| `inviteUser({ name, email })` | `POST /api/management/v1/users` | `users:invite` |
+| `resendInvitation(id)` | `POST /api/management/v1/users/{id}/invitations` | `users:invite` |
+| `deleteUser(id)` | `DELETE /api/management/v1/users/{id}` | `users:delete` |
+
+Use `next_cursor` as the next call's `cursor`, for users and for sign-ins. Check `invitation_status` even after a successful create request. The returned ID can be used for a resend if email delivery failed.
+
+```ts
+// Recent sign-ins, newest first
+const { data: signIns } = await users.listSignIns(created.id, { limit: 20 })
+const lastFailure = signIns.find((signIn) => signIn.status === 'failed')
+
+// Sign the user out of every browser and app; they can sign in again
+await users.signOutUser(created.id)
+
+// Delete the account permanently
+await users.deleteUser(created.id)
+```
+
+`signOutUser` and `deleteUser` revoke the user's Users.au sessions and tokens, but not sessions kept by your own application. `deleteUser` cannot be undone.
 
 Each operation requests its own permission and reuses short-lived tokens in the client instance. A revoked or expired token is replaced once when the API returns `401 invalid_token`. Failed requests throw `UserManagementError` with the HTTP status and any available error code, retry delay or invitation status. Apply your application's staff authorization before exposing any of these operations through a route or Server Action. [User Management API reference](https://docs.users.au/guide/api-reference#user-management)

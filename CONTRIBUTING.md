@@ -36,7 +36,17 @@ npm run dev        # Watch mode
 
 ## Publishing
 
-```bash
-npm run build
-npm publish --access public
-```
+Publishing to npm runs in GitHub Actions (`.github/workflows/publish.yml`)
+with npm trusted publishing, so no npm token is stored anywhere:
+
+1. Bump `version` in `package.json`, rebuild `dist`, update `CHANGELOG.md`
+   and merge to `main`.
+2. Create a GitHub release whose tag is `v` plus that version (for example
+   `v2.4.0`). Publishing the release runs the workflow, which checks the tag
+   against `package.json`, runs the tests and publishes with provenance.
+
+To publish an existing tag again, run the workflow by hand
+(**Actions → Publish to npm → Run workflow**) with the tag.
+
+The trusted publisher on npmjs.com names this repository and `publish.yml`;
+renaming the workflow file stops publishing until that setting is updated.

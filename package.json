@@ -76,7 +76,7 @@
     "@vitejs/plugin-vue": "^5.0.0",
     "@vitest/coverage-v8": "^4.1.12",
     "@vue/test-utils": "^2.4.6",
-    "jsdom": "^26.0.0",
+    "jsdom": "^27.4.0",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
     "typescript": "^5.0.0",

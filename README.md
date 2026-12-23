@@ -8,6 +8,8 @@
 
 [![npm](https://img.shields.io/npm/v/@users-au/client?style=flat-square)](https://www.npmjs.com/package/@users-au/client) [![Downloads](https://img.shields.io/npm/dm/@users-au/client?style=flat-square)](https://www.npmjs.com/package/@users-au/client) [![Checks](https://img.shields.io/github/actions/workflow/status/Users-au/frontend-client/ci.yml?branch=main&style=flat-square)](https://github.com/Users-au/frontend-client/actions/workflows/ci.yml) [![MIT license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](https://opensource.org/licenses/MIT) [![Issues](https://img.shields.io/github/issues/Users-au/frontend-client?style=flat-square)](https://github.com/Users-au/frontend-client/issues) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](https://github.com/Users-au/frontend-client/pulls)
 
+<img src="https://docs.users.au/images/integrations/web.svg" width="650" alt="Website opening the Users.au sign-in page in a browser">
+
 </div>
 
 A JavaScript/TypeScript client for public OAuth applications using PKCE, with

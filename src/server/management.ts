@@ -1,6 +1,6 @@
 import type { ConfidentialClientConfig } from './index';
 
-type Scope = 'users:read' | 'users:write' | 'users:block' | 'users:invite' | 'users:delete';
+type Scope = 'users:read' | 'users:write' | 'users:block' | 'users:invite' | 'users:delete' | 'users:roles';
 
 export interface ManagedUser {
     id: string;
@@ -9,11 +9,22 @@ export interface ManagedUser {
     email_verified: boolean;
     blocked_at: string | null;
     created_at: string | null;
+    /** Keys of the user's roles. */
+    roles: string[];
+}
+
+export interface ManagedRole {
+    key: string;
+    name: string;
+    description: string | null;
+    permissions: string[];
 }
 
 export interface ListUsersOptions {
     search?: string;
     status?: 'active' | 'blocked' | 'verified' | 'unverified';
+    /** The key of a role, to list only users who have it. */
+    role?: string;
     limit?: number;
     cursor?: string;
 }
@@ -79,6 +90,7 @@ export class UserManagementError extends Error {
 }
 
 const usersPath = '/api/management/v1/users';
+const rolesPath = '/api/management/v1/roles';
 type Grant = { accessToken: string; validUntil: number };
 
 function object(value: unknown): Record<string, unknown> {
@@ -152,6 +164,16 @@ export class UserManagementClient {
     /** Deletes the user permanently. This cannot be undone. */
     deleteUser(id: string): Promise<void> {
         return this.request('users:delete', 'DELETE', userPath(id), 204);
+    }
+
+    /** The roles a user of this project can have. */
+    async listRoles(): Promise<ManagedRole[]> {
+        return (await this.request<{ data: ManagedRole[] }>('users:read', 'GET', rolesPath, 200)).data;
+    }
+
+    /** Replaces the user's roles with these role keys. An empty list takes all of them away. */
+    setUserRoles(id: string, roles: string[]): Promise<void> {
+        return this.request('users:roles', 'PUT', `${userPath(id)}/roles`, 204, { roles });
     }
 
     /** The user's sign-ins and failed sign-in attempts, newest first. */

@@ -563,6 +563,8 @@ const created = await users.inviteUser({ name: 'Sam Lee', email: 'sam@example.co
 | `inviteUser({ name, email })` | `POST /api/management/v1/users` | `users:invite` |
 | `resendInvitation(id)` | `POST /api/management/v1/users/{id}/invitations` | `users:invite` |
 | `deleteUser(id)` | `DELETE /api/management/v1/users/{id}` | `users:delete` |
+| `listRoles()` | `GET /api/management/v1/roles` | `users:read` |
+| `setUserRoles(id, roles)` | `PUT /api/management/v1/users/{id}/roles` | `users:roles` |
 
 Use `next_cursor` as the next call's `cursor`, for users and for sign-ins. Check `invitation_status` even after a successful create request. The returned ID can be used for a resend if email delivery failed.
 

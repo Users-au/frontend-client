@@ -1,18 +1,18 @@
-var _ = (r) => {
+var v = (r) => {
   throw TypeError(r);
 };
-var v = (r, e, t) => e.has(r) || _("Cannot " + t);
-var i = (r, e, t) => (v(r, e, "read from private field"), t ? t.call(r) : e.get(r)), w = (r, e, t) => e.has(r) ? _("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(r) : e.set(r, t), m = (r, e, t, s) => (v(r, e, "write to private field"), s ? s.call(r, t) : e.set(r, t), t);
-class f extends Error {
+var T = (r, e, t) => e.has(r) || v("Cannot " + t);
+var i = (r, e, t) => (T(r, e, "read from private field"), t ? t.call(r) : e.get(r)), w = (r, e, t) => e.has(r) ? v("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(r) : e.set(r, t), m = (r, e, t, s) => (T(r, e, "write to private field"), s ? s.call(r, t) : e.set(r, t), t);
+class p extends Error {
   constructor(e, t, s, n) {
     super(`Users.au user management request failed (HTTP ${e}).`), this.status = e, this.errorCode = t, this.retryAfter = s, this.invitationStatus = n, this.name = "UserManagementError";
   }
 }
-const U = "/api/management/v1/users";
-function T(r) {
+const U = "/api/management/v1/users", E = "/api/management/v1/roles";
+function _(r) {
   return r !== null && typeof r == "object" ? r : {};
 }
-function E(r) {
+function P(r) {
   switch (r) {
     case "invitation_sent":
     case "invitation_blocked":
@@ -25,12 +25,12 @@ function h(r) {
   if (!/^[0-9]+$/.test(r)) throw new TypeError("A Users.au user ID must be a decimal string.");
   return `${U}/${r}`;
 }
-var c, p, y, u;
-class $ {
+var c, y, f, u;
+class k {
   constructor(e) {
     w(this, c);
-    w(this, p);
     w(this, y);
+    w(this, f);
     w(this, u, /* @__PURE__ */ new Map());
     if (typeof window < "u") throw new Error("Users.au user management requires a server.");
     try {
@@ -40,7 +40,7 @@ class $ {
     }
     if (i(this, c).protocol !== "https:" || i(this, c).username || i(this, c).password || i(this, c).pathname !== "/" || i(this, c).search || i(this, c).hash || !e.clientId || !e.clientSecret)
       throw new Error("An HTTPS Users.au origin and server application credentials are required.");
-    m(this, p, e.clientId), m(this, y, e.clientSecret);
+    m(this, y, e.clientId), m(this, f, e.clientSecret);
   }
   listUsers(e = {}) {
     const t = new URLSearchParams();
@@ -67,6 +67,14 @@ class $ {
   /** Deletes the user permanently. This cannot be undone. */
   deleteUser(e) {
     return this.request("users:delete", "DELETE", h(e), 204);
+  }
+  /** The roles a user of this project can have. */
+  async listRoles() {
+    return (await this.request("users:read", "GET", E, 200)).data;
+  }
+  /** Replaces the user's roles with these role keys. An empty list takes all of them away. */
+  setUserRoles(e, t) {
+    return this.request("users:roles", "PUT", `${h(e)}/roles`, 204, { roles: t });
   }
   /** The user's sign-ins and failed sign-in attempts, newest first. */
   listSignIns(e, t = {}) {
@@ -102,13 +110,13 @@ class $ {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         grant_type: "client_credentials",
-        client_id: i(this, p),
-        client_secret: i(this, y),
+        client_id: i(this, y),
+        client_secret: i(this, f),
         scope: e
       })
-    }), s = T(await this.readJson(t, 200));
+    }), s = _(await this.readJson(t, 200));
     if (typeof s.access_token != "string" || !/^[A-Za-z0-9._~+/=-]+$/.test(s.access_token) || typeof s.token_type != "string" || s.token_type.toLowerCase() !== "bearer" || typeof s.expires_in != "number" || !Number.isSafeInteger(s.expires_in) || s.expires_in <= 0)
-      throw new f(502);
+      throw new p(502);
     const n = Math.min(s.expires_in, 3600);
     return { accessToken: s.access_token, validUntil: Date.now() + (n - Math.min(30, n / 2)) * 1e3 };
   }
@@ -121,7 +129,7 @@ class $ {
     try {
       return await this.readJson(await g(l), n);
     } catch (o) {
-      if (!(o instanceof f) || o.status !== 401 || o.errorCode !== "invalid_token") throw o;
+      if (!(o instanceof p) || o.status !== 401 || o.errorCode !== "invalid_token") throw o;
       const d = i(this, u).get(e);
       return d && await d === l && i(this, u).get(e) === d && i(this, u).delete(e), this.readJson(await g(await this.grant(e)), n);
     }
@@ -135,14 +143,14 @@ class $ {
     }
     if (e.status === t) {
       if (s && typeof s == "object") return s;
-      throw new f(502);
+      throw new p(502);
     }
-    const n = T(s);
-    throw new f(
+    const n = _(s);
+    throw new p(
       e.status,
       typeof n.error == "string" && /^[a-z_]+$/.test(n.error) ? n.error : void 0,
       e.headers.get("Retry-After") ?? void 0,
-      E(n.invitation_status)
+      P(n.invitation_status)
     );
   }
   async send(e, t) {
@@ -156,11 +164,11 @@ class $ {
         signal: AbortSignal.timeout(15e3)
       });
     } catch {
-      throw new f(503);
+      throw new p(503);
     }
   }
 }
-c = new WeakMap(), p = new WeakMap(), y = new WeakMap(), u = new WeakMap();
+c = new WeakMap(), y = new WeakMap(), f = new WeakMap(), u = new WeakMap();
 async function q(r, e, t, s, n) {
   if (typeof window < "u") throw new Error("Confidential Users.au requests require a server.");
   let a;
@@ -197,7 +205,7 @@ async function q(r, e, t, s, n) {
   const S = new URL(t, a);
   return S.search = new URLSearchParams({ client_id: r.clientId, request_uri: d }).toString(), S.toString();
 }
-function k(r, e, t) {
+function A(r, e, t) {
   return q(r, "/oauth/par", "/oauth/authorize", {
     ...e,
     scope: e.scope ?? "openid profile email",
@@ -205,13 +213,13 @@ function k(r, e, t) {
     code_challenge_method: "S256"
   }, t);
 }
-function A(r, e, t) {
+function j(r, e, t) {
   return q(r, "/oauth/context", `/${e}`, { purpose: e }, t);
 }
 export {
-  $ as UserManagementClient,
-  f as UserManagementError,
-  A as createApplicationContextUrl,
-  k as createPushedAuthorizationUrl
+  k as UserManagementClient,
+  p as UserManagementError,
+  j as createApplicationContextUrl,
+  A as createPushedAuthorizationUrl
 };
 //# sourceMappingURL=server.js.map

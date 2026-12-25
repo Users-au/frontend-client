@@ -6,10 +6,20 @@ export interface ManagedUser {
     email_verified: boolean;
     blocked_at: string | null;
     created_at: string | null;
+    /** Keys of the user's roles. */
+    roles: string[];
+}
+export interface ManagedRole {
+    key: string;
+    name: string;
+    description: string | null;
+    permissions: string[];
 }
 export interface ListUsersOptions {
     search?: string;
     status?: 'active' | 'blocked' | 'verified' | 'unverified';
+    /** The key of a role, to list only users who have it. */
+    role?: string;
     limit?: number;
     cursor?: string;
 }
@@ -73,6 +83,10 @@ export declare class UserManagementClient {
     signOutUser(id: string): Promise<void>;
     /** Deletes the user permanently. This cannot be undone. */
     deleteUser(id: string): Promise<void>;
+    /** The roles a user of this project can have. */
+    listRoles(): Promise<ManagedRole[]>;
+    /** Replaces the user's roles with these role keys. An empty list takes all of them away. */
+    setUserRoles(id: string, roles: string[]): Promise<void>;
     /** The user's sign-ins and failed sign-in attempts, newest first. */
     listSignIns(id: string, options?: ListSignInsOptions): Promise<SignInPage>;
     inviteUser(input: InviteUserInput): Promise<CreatedInvitation>;

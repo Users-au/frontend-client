@@ -29,4 +29,4 @@ export declare function createPushedAuthorizationUrl(config: ConfidentialClientC
 /** Creates appearance/navigation context only. Auth still checks its own signed-in session. */
 export declare function createApplicationContextUrl(config: ConfidentialClientConfig, purpose: 'account' | 'logout', context: ApplicationContext): Promise<string>;
 export { UserManagementClient, UserManagementError } from './management';
-export type { CreatedInvitation, InvitationStatus, InviteUserInput, ListUsersOptions, ManagedUser, ManagedUserChanges, ManagedUserPage, } from './management';
+export type { CreatedInvitation, InvitationStatus, InviteUserInput, ListUsersOptions, ManagedRole, ManagedUser, ManagedUserChanges, ManagedUserPage, } from './management';

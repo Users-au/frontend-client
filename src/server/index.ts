@@ -63,6 +63,7 @@ export type {
     InvitationStatus,
     InviteUserInput,
     ListUsersOptions,
+    ManagedRole,
     ManagedUser,
     ManagedUserChanges,
     ManagedUserPage,

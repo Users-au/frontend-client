@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0 - 2026-12-25
+
+- User Management API: `listRoles()` reads the roles of the project, `setUserRoles(id, roles)` replaces the roles of one user (permission `users:roles`), `listUsers({ role })` lists only users who have a role, and each user carries `roles`.
+
 ## 2.1.0 - 2026-11-09
 
 - Add server-side PAR helpers and branded account and logout contexts. The browser receives only the client ID and the short-lived request URI.
